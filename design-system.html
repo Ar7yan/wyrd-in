@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Design system · Wyrd In</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <style>
+    /* Layout for this documentation page only */
+    .doc { max-width: var(--content-max); margin: 0 auto; padding: var(--space-5) var(--space-4) var(--space-8); }
+    .doc-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding-bottom: var(--space-4); border-bottom: 1px solid var(--line); }
+    .doc-nav { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-top: var(--space-4); }
+    .doc-nav a { color: var(--ink-soft); font-weight: 600; text-decoration: none; }
+    .doc-nav a:hover { color: var(--ink); text-decoration: underline; }
+    section { padding-top: var(--space-7); scroll-margin-top: var(--space-4); }
+    section > .t-heading { margin-bottom: var(--space-1); }
+    section > p { margin-bottom: var(--space-4); }
+    .group-title { margin: var(--space-5) 0 var(--space-2); font-size: var(--text-sm); font-weight: 600; color: var(--ink-soft); }
+    .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--space-3); }
+    .swatch { display: flex; gap: var(--space-3); align-items: center; padding: var(--space-2); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-m); }
+    .swatch i { flex: none; width: 44px; height: 44px; border-radius: var(--radius-s); border: 1px solid var(--line-strong); }
+    .swatch b { display: block; font-size: var(--text-sm); }
+    .swatch span { display: block; font-size: var(--text-xs); color: var(--ink-soft); }
+    .type-row { display: grid; grid-template-columns: 150px 1fr; align-items: baseline; gap: var(--space-4); padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
+    .type-row code, .space-row code { font-size: var(--text-xs); color: var(--ink-soft); }
+    .space-row { display: grid; grid-template-columns: 150px 1fr; align-items: center; gap: var(--space-4); padding: var(--space-1) 0; }
+    .space-bar { height: 16px; background: var(--brand); border-radius: 2px; }
+    .radii { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-top: var(--space-4); }
+    .radii div { width: 88px; height: 56px; display: grid; place-items: center; background: var(--surface); border: 1px solid var(--line-strong); font-size: var(--text-xs); }
+    .demo { padding: var(--space-5); background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-l); }
+    .demo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-4); align-items: start; }
+    .use { margin-top: var(--space-2); font-size: var(--text-sm); color: var(--ink-soft); }
+    .rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-4); }
+    @media (max-width: 640px) { .type-row, .space-row { grid-template-columns: 1fr; gap: var(--space-1); } }
+  </style>
+</head>
+<body>
+  <div class="doc">
+    <header>
+      <div class="doc-top">
+        <div>
+          <h1 class="t-title">Design system</h1>
+          <p class="t-soft">The colours, type, spacing and 8 components that every screen in Wyrd In is built from.</p>
+        </div>
+        <div class="cluster">
+          <a class="btn btn--line" href="index.html">Back to the app</a>
+          <button type="button" id="theme" class="btn btn--line">Dark theme</button>
+        </div>
+      </div>
+      <nav class="doc-nav" aria-label="On this page">
+        <a href="#principles">Principles</a><a href="#colour">Colour</a><a href="#type">Type</a><a href="#spacing">Spacing</a><a href="#components">Components</a>
+      </nav>
+    </header>
+
+    <section id="principles">
+      <h2 class="t-heading">Principles</h2>
+      <p class="t-soft">Three rules decide most design questions.</p>
+      <div class="rules">
+        <div class="card"><h3 class="card__title">One colour, one meaning</h3><p class="t-small t-soft">Orange is waiting on us. Blue is waiting on the client. Red is late. Green is done. Yellow is the main action.</p></div>
+        <div class="card"><h3 class="card__title">Never rely on colour alone</h3><p class="t-small t-soft">A filled dot means the ball is with us and a ring means it is with the client, so it reads in greyscale.</p></div>
+        <div class="card"><h3 class="card__title">Build only from these parts</h3><p class="t-small t-soft">Screens use the tokens and components on this page. A new need becomes a new component here first.</p></div>
+      </div>
+    </section>
+
+    <section id="colour">
+      <h2 class="t-heading">Colour</h2>
+      <p class="t-soft">Defined once as tokens. Each one has a light and a dark value, and the page below shows the current theme.</p>
+      <div id="swatches"></div>
+    </section>
+
+    <section id="type">
+      <h2 class="t-heading">Type scale</h2>
+      <p class="t-soft">One family, Archivo. Headlines use its narrow width, so numbers stay tall and easy to scan.</p>
+      <div id="type-scale"></div>
+    </section>
+
+    <section id="spacing">
+      <h2 class="t-heading">Spacing and shape</h2>
+      <p class="t-soft">Everything sits on a 4px grid.</p>
+      <div id="spacing-scale"></div>
+      <div class="radii">
+        <div style="border-radius: var(--radius-s)">small 4</div>
+        <div style="border-radius: var(--radius-m)">medium 8</div>
+        <div style="border-radius: var(--radius-l)">large 12</div>
+        <div style="border-radius: var(--radius-pill)">pill</div>
+      </div>
+    </section>
+
+    <section id="components">
+      <h2 class="t-heading">Components</h2>
+      <p class="t-soft">Eight parts, each shown in its states.</p>
+
+      <h3 class="group-title">1. Button</h3>
+      <div class="demo">
+        <div class="cluster">
+          <button class="btn" type="button">Reply to Aditi</button>
+          <button class="btn btn--line" type="button">Open client page</button>
+          <button class="btn btn--quiet" type="button">Dismiss</button>
+          <button class="btn btn--small" type="button">Small</button>
+          <button class="btn" type="button" disabled>Disabled</button>
+        </div>
+      </div>
+      <p class="use">Yellow is for the one main action on a screen. Outlined is for a second action. Quiet is for the least important.</p>
+
+      <h3 class="group-title">2. Input</h3>
+      <div class="demo demo-grid">
+        <label class="field"><span class="field__label">Search</span><input class="input" type="search" placeholder="Search jobs, invoices, people"><span class="field__hint">Searches all five parts.</span></label>
+        <label class="field"><span class="field__label">Client</span><select class="input"><option>All clients</option><option>Kestrel Motors</option></select></label>
+        <label class="field field--error"><span class="field__label">Invoice number</span><input class="input" value="INV-04" aria-invalid="true"><span class="field__hint">Use the format INV-0412.</span></label>
+      </div>
+      <p class="use">Always has a visible label. The hint under it explains the format, or what went wrong.</p>
+
+      <h3 class="group-title">3. Status tag</h3>
+      <div class="demo">
+        <div class="cluster">
+          <span class="tag tag--us">Waiting on us</span>
+          <span class="tag tag--client">Waiting on client</span>
+          <span class="tag tag--danger">6 days late</span>
+          <span class="tag tag--ok">Paid</span>
+          <span class="tag">Draft</span>
+        </div>
+      </div>
+      <p class="use">Every open item carries exactly one &ldquo;waiting on&rdquo; tag. Filled dot is us, ring is the client.</p>
+
+      <h3 class="group-title">4. Table row</h3>
+      <div class="rows">
+        <div class="row row--late row--client">
+          <span class="row__when">6d<small>late</small></span>
+          <div class="row__main"><div class="row__title">INV-0412, Kestrel Motors</div><div class="row__meta">&#8377;4,80,000 &middot; Payment overdue</div></div>
+          <div class="row__end"><span class="tag tag--client">Waiting on client</span></div>
+        </div>
+        <div class="row row--us">
+          <span class="row__when">Mon<small>21 Dec</small></span>
+          <div class="row__main"><div class="row__title">60s film: online cut v2</div><div class="row__meta">Apply voiceover pacing notes &middot; SD</div></div>
+          <div class="row__end"><span class="tag tag--us">Waiting on us</span></div>
+        </div>
+        <a class="row row--client" href="#components">
+          <span class="row__when">Wed<small>23 Dec</small></span>
+          <div class="row__main"><div class="row__title">Dealer series: 6 short films</div><div class="row__meta">Decision after the dealer launch</div></div>
+          <div class="row__end"><span class="tag tag--client">Waiting on client</span></div>
+        </a>
+      </div>
+      <p class="use">The date sits first. A red date block means late. The left edge colour matches the tag. A row that opens something is a link and highlights on hover.</p>
+
+      <h3 class="group-title">5. Card</h3>
+      <div class="demo demo-grid">
+        <div class="card card--us"><div class="card__head"><h4 class="card__title">Waiting on us</h4><span class="tag tag--us">9 items</span></div><p class="t-small t-soft">Use the coloured top edge to say whose court it is.</p></div>
+        <div class="card card--client"><div class="card__head"><h4 class="card__title">Waiting on client</h4><span class="tag tag--client">4 items</span></div><p class="t-small t-soft">Same card, different top edge.</p></div>
+        <div class="card"><div class="card__head"><h4 class="card__title">Plain card</h4></div><p class="t-small t-soft">No edge when it holds neutral information.</p></div>
+      </div>
+      <p class="use">A card groups one idea. Do not put cards inside cards.</p>
+
+      <h3 class="group-title">6. Tabs</h3>
+      <div class="demo" id="tabs-demo">
+        <div class="tabs" role="tablist" aria-label="Example">
+          <button class="tab" role="tab" id="t1" aria-controls="p1" aria-selected="true">Projects <span class="tab__count">4</span></button>
+          <button class="tab" role="tab" id="t2" aria-controls="p2" aria-selected="false">Finance <span class="tab__count">2</span></button>
+          <button class="tab" role="tab" id="t3" aria-controls="p3" aria-selected="false">Sales <span class="tab__count">1</span></button>
+        </div>
+        <div class="tabpanel" role="tabpanel" id="p1" aria-labelledby="t1">Four open jobs for this client.</div>
+        <div class="tabpanel" role="tabpanel" id="p2" aria-labelledby="t2" hidden>Two invoices, one of them overdue.</div>
+        <div class="tabpanel" role="tabpanel" id="p3" aria-labelledby="t3" hidden>One deal waiting on the client.</div>
+      </div>
+      <p class="use">Use arrow keys to move between tabs. A number shows how many items sit behind each one.</p>
+
+      <h3 class="group-title">7. Empty state</h3>
+      <div class="empty">
+        <h4 class="empty__title">No invoices yet</h4>
+        <p class="empty__text">Invoices for this client will appear here once the first one is raised.</p>
+        <button class="btn" type="button">Raise an invoice</button>
+      </div>
+      <p class="use">Says what is missing and what to do next. Never just &ldquo;No data&rdquo;.</p>
+
+      <h3 class="group-title">8. Alert</h3>
+      <div class="stack-s">
+        <div class="alert alert--danger" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div><div class="alert__title">Invoice INV-0412 is 6 days overdue</div><div class="alert__text">Mention it on the call. &#8377;4,80,000 is waiting on Kestrel.</div></div></div>
+        <div class="alert alert--warn"><span class="alert__icon" aria-hidden="true">!</span><div><div class="alert__title">Aditi is waiting for a reply</div><div class="alert__text">Her last message arrived yesterday at 6:42 pm.</div></div></div>
+        <div class="alert"><span class="alert__icon" aria-hidden="true">i</span><div><div class="alert__title">Call in 10 minutes</div><div class="alert__text">Kestrel EV weekly check-in at 11:00 am.</div></div></div>
+        <div class="alert alert--ok"><span class="alert__icon" aria-hidden="true">&#10003;</span><div><div class="alert__title">Thumbnails approved</div><div class="alert__text">Nothing more is needed from Kestrel on these.</div></div></div>
+      </div>
+      <p class="use">Red is for something that needs action now. Orange is for something we owe. Blue is for information. Green confirms.</p>
+    </section>
+  </div>
+
+  <script type="module">
+    import { setUpTheme } from "./js/theme.js";
+    import { initTabs } from "./js/tabs.js";
+
+    setUpTheme(document.getElementById("theme"));
+    initTabs(document.getElementById("tabs-demo"));
+
+    const token = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+    const COLOURS = [
+      ["Surfaces", [["--bg", "Page background"], ["--surface", "Cards, rows, inputs"], ["--sunken", "Hover, tag background"], ["--line", "Dividers"], ["--line-strong", "Input borders"]]],
+      ["Text", [["--ink", "Main text"], ["--ink-soft", "Secondary text"], ["--ink-faint", "Placeholders"]]],
+      ["Brand", [["--brand", "Main action"], ["--brand-hover", "Main action, hovered"], ["--on-brand", "Text on yellow"]]],
+      ["Who has the ball", [["--us", "Waiting on us"], ["--us-tint", "Behind the us tag"], ["--client", "Waiting on client"], ["--client-tint", "Behind the client tag"]]],
+      ["State", [["--danger", "Late, needs action"], ["--danger-tint", "Behind late items"], ["--ok", "Done, paid"], ["--ok-tint", "Behind done items"]]],
+    ];
+    function drawColours() {
+      document.getElementById("swatches").innerHTML = COLOURS.map(([title, list]) => `
+        <h3 class="group-title">${title}</h3>
+        <div class="swatches">${list.map(([name, use]) => `
+          <div class="swatch"><i style="background: var(${name})"></i><div><b>${name}</b><span>${token(name)}</span><span>${use}</span></div></div>`).join("")}
+        </div>`).join("");
+    }
+    drawColours();
+    document.addEventListener("themechange", drawColours);
+
+    const TYPE = [
+      ["--text-3xl", "t-display", "Display, big numbers"], ["--text-2xl", "t-title", "Page title"], ["--text-xl", "t-heading", "Section heading"],
+      ["--text-lg", "t-subhead", "Card title"], ["--text-md", "t-body", "Body"], ["--text-sm", "t-small", "Rows, buttons, hints"], ["--text-xs", "t-caption", "Tags, captions"],
+    ];
+    document.getElementById("type-scale").innerHTML = TYPE.map(([name, cls, use]) => `
+      <div class="type-row"><code>${name}<br>${token(name)}</code><div><div class="${cls}">Legal flagged the range claim</div><div class="t-caption t-soft">${use}</div></div></div>`).join("");
+
+    document.getElementById("spacing-scale").innerHTML = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `
+      <div class="space-row"><code>--space-${n} &middot; ${token("--space-" + n)}</code><div class="space-bar" style="width: var(--space-${n})"></div></div>`).join("");
+  </script>
+</body>
+</html>

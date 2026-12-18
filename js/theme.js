@@ -15,5 +15,6 @@ export function setUpTheme(button) {
     root.dataset.theme = isDark() ? "light" : "dark";
     try { localStorage.setItem("theme", root.dataset.theme); } catch {}
     label();
+    document.dispatchEvent(new Event("themechange"));
   });
 }
