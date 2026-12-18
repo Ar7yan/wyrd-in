@@ -1,0 +1,97 @@
+@import url("https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap");
+
+/* Design tokens: the only place raw colours, sizes and spacing are defined.
+   Same look as the Playhead (Part 1): cool grey, white surfaces, red/amber/blue meaning colours. */
+:root {
+  /* Surfaces and text */
+  --bg: #eef0f2;
+  --surface: #ffffff;
+  --sunken: #e4e7eb;
+  --line: #d5d9df;
+  --line-strong: #aab1bc;
+  --ink: #161a20;
+  --ink-soft: #4b5361;
+  --ink-faint: #6b7380;
+
+  /* Brand (Wyrd yellow): buttons and highlights */
+  --brand: #ffc400;
+  --brand-hover: #f0b800;
+  --on-brand: #161a20;
+
+  /* Meaning: who is the ball with? */
+  --us: #a84a00;          /* waiting on us */
+  --us-tint: #fdeedd;
+  --client: #1d57a8;      /* waiting on the client */
+  --client-tint: #e4edfa;
+
+  /* Meaning: state */
+  --danger: #c4261d;
+  --danger-tint: #fbe9e7;
+  --ok: #1b7043;
+  --ok-tint: #e2f3ea;
+
+  --focus: #1d57a8;
+
+  /* Type */
+  --font: "Archivo", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --text-xs: 0.75rem;     /* 12 */
+  --text-sm: 0.875rem;    /* 14 */
+  --text-md: 1rem;        /* 16 */
+  --text-lg: 1.25rem;     /* 20 */
+  --text-xl: 1.625rem;    /* 26 */
+  --text-2xl: 2.125rem;   /* 34 */
+  --text-3xl: 3rem;       /* 48 */
+  --lh-tight: 1.15;
+  --lh-body: 1.45;
+
+  /* Spacing (4px base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* Shape */
+  --radius-s: 4px;
+  --radius-m: 8px;
+  --radius-l: 12px;
+  --radius-pill: 999px;
+  --shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.14);
+
+  /* Layout */
+  --sidebar-w: 232px;
+  --content-max: 1120px;
+
+  color-scheme: light;
+}
+
+/* Dark follows the device until a person picks a theme with the button. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101317; --surface: #191d23; --sunken: #0d0f12; --line: #2e343d; --line-strong: #4a525e;
+    --ink: #e9ecf0; --ink-soft: #a3acb9; --ink-faint: #8b94a1;
+    --brand-hover: #ffd23d;
+    --us: #f0a45a; --us-tint: #3a2812;
+    --client: #82b1f5; --client-tint: #16263d;
+    --danger: #ff7b70; --danger-tint: #3a1d1d;
+    --ok: #5fcf93; --ok-tint: #14301f;
+    --focus: #82b1f5;
+    --shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.5);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101317; --surface: #191d23; --sunken: #0d0f12; --line: #2e343d; --line-strong: #4a525e;
+  --ink: #e9ecf0; --ink-soft: #a3acb9; --ink-faint: #8b94a1;
+  --brand-hover: #ffd23d;
+  --us: #f0a45a; --us-tint: #3a2812;
+  --client: #82b1f5; --client-tint: #16263d;
+  --danger: #ff7b70; --danger-tint: #3a1d1d;
+  --ok: #5fcf93; --ok-tint: #14301f;
+  --focus: #82b1f5;
+  --shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.5);
+  color-scheme: dark;
+}

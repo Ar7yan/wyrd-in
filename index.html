@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wyrd In</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <style>
+    main { max-width: var(--content-max); margin: 0 auto; padding: var(--space-6) var(--space-4); }
+    .swatches { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+    .swatch { padding: var(--space-2) var(--space-3); border-radius: var(--radius-m); font-size: var(--text-sm); font-weight: 600; }
+    .card { background: var(--surface); border-radius: var(--radius-l); border: 1px solid var(--line); padding: var(--space-5); }
+    .btn { border: 0; border-radius: var(--radius-m); background: var(--brand); color: var(--on-brand); font-weight: 600; padding: var(--space-2) var(--space-4); }
+    .btn:hover { background: var(--brand-hover); }
+    .btn-line { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+    .btn-line:hover { background: var(--sunken); }
+    .top { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-4); }
+    table { border-collapse: collapse; width: 100%; }
+    td, th { padding: var(--space-2) var(--space-4) var(--space-2) 0; border-bottom: 1px solid var(--line); text-align: left; }
+  </style>
+</head>
+<body>
+  <main class="stack-l">
+    <div class="top"><div>
+      <h1 class="t-title">Wyrd In: setup check</h1>
+      <p class="t-soft">This page is temporary. It checks the tokens and the shared data. Home replaces it in step 4.</p>
+    </div>
+    <button type="button" id="theme" class="btn btn-line">Dark theme</button></div>
+
+    <div class="swatches">
+      <span class="swatch" style="background: var(--us-tint); color: var(--us)">Waiting on us</span>
+      <span class="swatch" style="background: var(--client-tint); color: var(--client)">Waiting on client</span>
+      <span class="swatch" style="background: var(--danger-tint); color: var(--danger)">Late</span>
+      <span class="swatch" style="background: var(--ok-tint); color: var(--ok)">Done</span>
+      <span class="swatch" style="background: var(--brand); color: var(--on-brand)">Brand</span>
+    </div>
+
+    <div class="card stack"><button class="btn" type="button">Open the client page</button>
+    <table id="counts"><thead><tr><th>Data</th><th>Items</th></tr></thead><tbody></tbody></table>
+    <p id="check" class="t-strong"></p></div>
+  </main>
+
+  <script type="module">
+    import * as d from "./js/data.js";
+    import { setUpTheme } from "./js/theme.js";
+    setUpTheme(document.getElementById("theme"));
+    const lists = { clients: d.clients, projects: d.projects, messages: d.messages, invoices: d.invoices, roles: d.roles, candidates: d.candidates, deals: d.deals, calls: d.calls };
+    document.querySelector("#counts tbody").innerHTML = Object.entries(lists)
+      .map(([name, list]) => `<tr><td>${name}</td><td>${list.length}</td></tr>`).join("");
+    const ids = new Set(d.clients.map((c) => c.id));
+    const broken = [d.projects, d.messages, d.invoices, d.deals, d.calls].flat().filter((x) => !ids.has(x.clientId));
+    document.getElementById("check").textContent = broken.length ? `${broken.length} items point to a missing client` : "All items link to a real client.";
+  </script>
+</body>
+</html>
