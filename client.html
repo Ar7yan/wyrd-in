@@ -21,7 +21,10 @@
 
     mountShell({ active: "clients" });
     const main = document.getElementById("main");
-    const c = clients.find((x) => x.id === new URLSearchParams(location.search).get("c"));
+    // With no ?c= in the address, show the client whose call is next.
+    const wanted = new URLSearchParams(location.search).get("c");
+    const nextCall = calls.filter((x) => minutesUntil(x.at) >= 0).sort((x, y) => x.at.localeCompare(y.at))[0];
+    const c = clients.find((x) => x.id === (wanted ?? nextCall?.clientId));
     const snippet = (text, n = 110) => (text.length > n ? text.slice(0, n - 1).trimEnd() + "\u2026" : text);
 
     if (!c) {

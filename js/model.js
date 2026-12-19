@@ -23,14 +23,15 @@ const snippet = (text, n = 90) => (text.length > n ? text.slice(0, n - 1).trimEn
 
 // One item = one thing that is open and has the ball with someone.
 // { part, id, clientId, title, sub, needs, due, at, waitingOn, late, href }
-export function openItems(part) {
+export function openItems(part, all = false) {
   const late = (due) => Boolean(due) && due < d.TODAY;
 
   if (part === "projects") {
-    return d.projects.filter((p) => p.status !== "done").map((p) => ({
+    return d.projects.filter((p) => all || p.status !== "done").map((p) => ({
       part, id: p.id, clientId: p.clientId, title: p.title,
       sub: `${d.client(p.clientId).name} \u00B7 ${p.owners.join(", ")}`,
-      needs: p.needs, due: p.due, waitingOn: p.waitingOn, late: late(p.due), href: clientPage(p.clientId),
+      needs: p.needs, due: p.due, waitingOn: p.waitingOn, late: p.status !== "done" && late(p.due), href: clientPage(p.clientId),
+      done: p.status === "done", doneLabel: "Done",
     }));
   }
   if (part === "clients") {
@@ -48,10 +49,11 @@ export function openItems(part) {
     });
   }
   if (part === "finance") {
-    return d.invoices.filter((i) => i.status !== "paid").map((i) => ({
+    return d.invoices.filter((i) => all || i.status !== "paid").map((i) => ({
       part, id: i.id, clientId: i.clientId, title: `${i.id}, ${d.client(i.clientId).name}`,
       sub: `${d.fmtMoney(i.amount)} \u00B7 ${i.status}`,
       needs: i.needs, due: i.due, waitingOn: i.waitingOn, late: i.status === "overdue", href: clientPage(i.clientId),
+      done: i.status === "paid", doneLabel: "Paid",
     }));
   }
   if (part === "hiring") {
@@ -65,10 +67,11 @@ export function openItems(part) {
     });
   }
   if (part === "sales") {
-    return d.deals.filter((x) => x.stage !== "won").map((x) => ({
+    return d.deals.filter((x) => all || x.stage !== "won").map((x) => ({
       part, id: x.id, clientId: x.clientId, title: x.title,
       sub: `${d.client(x.clientId).name} \u00B7 ${d.fmtMoney(x.value)} \u00B7 ${x.stage}`,
-      needs: x.needs, due: x.due, waitingOn: x.waitingOn, late: late(x.due), href: clientPage(x.clientId),
+      needs: x.needs, due: x.due, waitingOn: x.waitingOn, late: x.stage !== "won" && late(x.due), href: clientPage(x.clientId),
+      done: x.stage === "won", doneLabel: "Won",
     }));
   }
   return [];
@@ -101,11 +104,24 @@ export const needsUsToday = (i) =>
 
 // Sorts everything in the chosen apps into the three lists on Home.
 export function homeBuckets(keys) {
-  const items = sortItems(keys.flatMap(openItems));
+  const items = sortItems(keys.flatMap((key) => openItems(key)));
   const limit = nextWorkingDay();
   return {
     us: items.filter(needsUsToday),
     client: items.filter((i) => i.waitingOn === "client"),
     soon: items.filter((i) => i.waitingOn === "us" && !needsUsToday(i) && i.due && i.due <= limit),
   };
+}
+
+// ---- Client page ----
+// Every message with a client, newest first, shaped like the other rows.
+export function threadItems(clientId) {
+  return d.messages
+    .filter((m) => m.clientId === clientId)
+    .sort((a, b) => b.at.localeCompare(a.at))
+    .map((m) => ({
+      part: "clients", id: m.id, clientId, title: `${m.by} \u00B7 ${m.channel}`, sub: m.text, needs: "",
+      at: m.at, waitingOn: null, side: m.from === "client" ? "client" : "us",
+      tagLabel: m.from === "client" ? "From client" : "From us", late: false, href: null,
+    }));
 }
