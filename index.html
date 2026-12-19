@@ -3,54 +3,108 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Wyrd In</title>
+  <title>Home · Wyrd In</title>
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
-  <style>
-    main { max-width: var(--content-max); margin: 0 auto; padding: var(--space-6) var(--space-4); }
-    .swatches { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-    .swatch { padding: var(--space-2) var(--space-3); border-radius: var(--radius-m); font-size: var(--text-sm); font-weight: 600; }
-    .card { background: var(--surface); border-radius: var(--radius-l); border: 1px solid var(--line); padding: var(--space-5); }
-    .btn { border: 0; border-radius: var(--radius-m); background: var(--brand); color: var(--on-brand); font-weight: 600; padding: var(--space-2) var(--space-4); }
-    .btn:hover { background: var(--brand-hover); }
-    .btn-line { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
-    .btn-line:hover { background: var(--sunken); }
-    .top { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-4); }
-    table { border-collapse: collapse; width: 100%; }
-    td, th { padding: var(--space-2) var(--space-4) var(--space-2) 0; border-bottom: 1px solid var(--line); text-align: left; }
-  </style>
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/shell.css">
 </head>
 <body>
-  <main class="stack-l">
-    <div class="top"><div>
-      <h1 class="t-title">Wyrd In: setup check</h1>
-      <p class="t-soft">This page is temporary. It checks the tokens and the shared data. Home replaces it in step 4.</p>
-    </div>
-    <button type="button" id="theme" class="btn btn-line">Dark theme</button></div>
-
-    <div class="swatches">
-      <span class="swatch" style="background: var(--us-tint); color: var(--us)">Waiting on us</span>
-      <span class="swatch" style="background: var(--client-tint); color: var(--client)">Waiting on client</span>
-      <span class="swatch" style="background: var(--danger-tint); color: var(--danger)">Late</span>
-      <span class="swatch" style="background: var(--ok-tint); color: var(--ok)">Done</span>
-      <span class="swatch" style="background: var(--brand); color: var(--on-brand)">Brand</span>
-    </div>
-
-    <div class="card stack"><button class="btn" type="button">Open the client page</button>
-    <table id="counts"><thead><tr><th>Data</th><th>Items</th></tr></thead><tbody></tbody></table>
-    <p id="check" class="t-strong"></p></div>
+  <main>
+    <header class="page__head" id="head"></header>
+    <div class="stack-s" id="calls"></div>
+    <div id="hidden-note" class="block" hidden></div>
+    <div class="cols block" id="cols"></div>
+    <section class="block" id="soon" hidden></section>
   </main>
 
   <script type="module">
-    import * as d from "./js/data.js";
-    import { setUpTheme } from "./js/theme.js";
-    setUpTheme(document.getElementById("theme"));
-    const lists = { clients: d.clients, projects: d.projects, messages: d.messages, invoices: d.invoices, roles: d.roles, candidates: d.candidates, deals: d.deals, calls: d.calls };
-    document.querySelector("#counts tbody").innerHTML = Object.entries(lists)
-      .map(([name, list]) => `<tr><td>${name}</td><td>${list.length}</td></tr>`).join("");
-    const ids = new Set(d.clients.map((c) => c.id));
-    const broken = [d.projects, d.messages, d.invoices, d.deals, d.calls].flat().filter((x) => !ids.has(x.clientId));
-    document.getElementById("check").textContent = broken.length ? `${broken.length} items point to a missing client` : "All items link to a real client.";
+    import { PARTS, homeBuckets, needsUsToday, openItems, nextWorkingDay } from "./js/model.js";
+    import { mountShell, chosenApps } from "./js/shell.js";
+    import { rows, empty, alert, esc, withAs } from "./js/ui.js";
+    import { TODAY, calls, client, fmtDate, fmtTime, minutesUntil } from "./js/data.js";
+
+    mountShell({ active: "home" });
+    const { keys } = chosenApps();
+    const { us, client: waitingClient, soon } = homeBuckets(keys);
+
+    // Headline: how many things need us today.
+    const WORDS = ["Nothing", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
+    const word = WORDS[us.length] ?? us.length;
+    const headline = us.length
+      ? `${word} ${us.length === 1 ? "thing needs" : "things need"} us <span class="t-serif">today.</span>`
+      : `Nothing needs us <span class="t-serif">today.</span>`;
+    const chase = waitingClient.length;
+    document.getElementById("head").innerHTML = `
+      <p class="t-label">${fmtDate(TODAY, { weekday: "long", day: "numeric", month: "long" })}</p>
+      <h1 class="t-display">${headline}</h1>
+      <p class="lead">${chase ? `${chase} more ${chase === 1 ? "is" : "are"} waiting on clients.` : "Nothing is waiting on clients."}</p>`;
+
+    // Calls today. The next one comes first, with a button to its client page.
+    const upcoming = calls.filter((c) => c.at.startsWith(TODAY) && minutesUntil(c.at) >= 0).sort((a, b) => a.at.localeCompare(b.at));
+    document.getElementById("calls").innerHTML = upcoming.map((c, i) => {
+      const mins = minutesUntil(c.at);
+      const when = mins <= 60 ? `in ${mins} ${mins === 1 ? "minute" : "minutes"}` : `at ${fmtTime(c.at)}`;
+      return alert({
+        icon: "i",
+        title: `Call with ${client(c.clientId).name} ${when}`,
+        text: `${c.title} \u00B7 ${fmtTime(c.at)} with ${c.with}`,
+        action: `<a class="btn ${i === 0 ? "" : "btn--line"}" href="${esc(withAs(`client.html?c=${c.clientId}`))}">${i === 0 ? "Open call page" : "Prepare"}</a>`,
+      });
+    }).join("");
+
+    // Work that needs us but sits in apps this person has hidden.
+    const hidden = PARTS.filter((p) => !keys.includes(p.key))
+      .map((p) => ({ label: p.label, n: openItems(p.key).filter(needsUsToday).length }))
+      .filter((h) => h.n);
+    if (hidden.length) {
+      const total = hidden.reduce((sum, h) => sum + h.n, 0);
+      const box = document.getElementById("hidden-note");
+      box.hidden = false;
+      box.innerHTML = alert({
+        kind: "warn", icon: "!",
+        title: `${total} more ${total === 1 ? "thing needs" : "things need"} us in apps you have hidden`,
+        text: hidden.map((h) => `${h.label} ${h.n}`).join(", "),
+        action: `<button type="button" class="btn btn--line btn--small" data-open="apps-dialog">Choose your apps</button>`,
+      });
+    }
+
+    // The two lists: who has the ball.
+    const LIMIT = 6;
+    const columns = [
+      { id: "us", title: "Waiting on us", tag: "tag--us", list: us, none: { title: "All caught up", text: "Nothing is waiting on us today. Enjoy the quiet." } },
+      { id: "client", title: "Waiting on client", tag: "tag--client", list: waitingClient, none: { title: "Nothing to chase", text: "No client is holding anything up right now." } },
+    ];
+    const open = new Set();
+    function drawColumns() {
+      document.getElementById("cols").innerHTML = columns.map((c) => {
+        const shown = open.has(c.id) ? c.list : c.list.slice(0, LIMIT);
+        const more = c.list.length - shown.length;
+        return `<section aria-labelledby="h-${c.id}">
+          <div class="section-head"><h2 class="t-heading" id="h-${c.id}">${c.title}</h2><span class="tag ${c.tag}">${c.list.length}</span></div>
+          ${c.list.length ? rows(shown, { showPart: true }) : empty(c.none)}
+          ${more > 0 ? `<button type="button" class="btn btn--line more" data-more="${c.id}">Show ${more} more</button>` : ""}
+          ${open.has(c.id) && c.list.length > LIMIT ? `<button type="button" class="btn btn--quiet more" data-less="${c.id}">Show fewer</button>` : ""}
+        </section>`;
+      }).join("");
+    }
+    drawColumns();
+    document.getElementById("cols").addEventListener("click", (event) => {
+      const more = event.target.closest("[data-more]");
+      const less = event.target.closest("[data-less]");
+      if (more) open.add(more.dataset.more);
+      if (less) open.delete(less.dataset.less);
+      if (more || less) drawColumns();
+    });
+
+    // Coming up before the next working day, on us.
+    if (soon.length) {
+      const box = document.getElementById("soon");
+      box.hidden = false;
+      box.innerHTML = `
+        <div class="section-head"><h2 class="t-heading">Coming up by ${fmtDate(nextWorkingDay(), { weekday: "long" })}</h2><span class="tag tag--us">${soon.length}</span></div>
+        ${rows(soon, { showPart: true })}`;
+    }
   </script>
 </body>
 </html>

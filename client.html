@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Before the call · Wyrd In</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/shell.css">
+</head>
+<body>
+  <main></main>
+
+  <script type="module">
+    import { PARTS, openItems, sortItems, threadItems, nextWorkingDay } from "./js/model.js";
+    import { mountShell } from "./js/shell.js";
+    import { initTabs } from "./js/tabs.js";
+    import { rows, empty, alert, tag, esc, withAs } from "./js/ui.js";
+    import { TODAY, calls, clients, messages, invoices, person, daysUntil, fmtDate, fmtTime, fmtWhen, fmtMoney, minutesUntil } from "./js/data.js";
+
+    mountShell({ active: "clients" });
+    const main = document.getElementById("main");
+    const c = clients.find((x) => x.id === new URLSearchParams(location.search).get("c"));
+    const snippet = (text, n = 110) => (text.length > n ? text.slice(0, n - 1).trimEnd() + "\u2026" : text);
+
+    if (!c) {
+      document.title = "Not found · Wyrd In";
+      main.innerHTML = empty({
+        title: "That client does not exist",
+        text: "Pick a client from the Clients app, or go back to Home.",
+        action: `<a class="btn" href="${esc(withAs("part.html?p=clients"))}">Open Clients</a>`,
+      });
+    } else {
+      document.title = `${c.name} · Before the call · Wyrd In`;
+      const first = c.contact.name.split(" ")[0];
+
+      // Everything for this client, from every part.
+      const mine = (key, all = false) => openItems(key, all).filter((i) => i.clientId === c.id);
+      const open = PARTS.flatMap((p) => mine(p.key));
+      const us = sortItems(open.filter((i) => i.waitingOn === "us"));
+      const them = sortItems(open.filter((i) => i.waitingOn === "client"));
+
+      // The last thing the client said, and whether we have answered.
+      const thread = messages.filter((m) => m.clientId === c.id).sort((a, b) => a.at.localeCompare(b.at));
+      const lastClient = thread.filter((m) => m.from === "client").at(-1);
+      const last = thread.at(-1);
+      const owe = last?.from === "client";
+
+      // The call, if there is one today.
+      const call = calls.find((x) => x.clientId === c.id && x.at.startsWith(TODAY) && minutesUntil(x.at) >= 0);
+      const mins = call ? minutesUntil(call.at) : 0;
+      const callLine = call
+        ? `Call at ${fmtTime(call.at)} with ${call.with}${mins <= 60 ? ` \u00B7 in ${mins} ${mins === 1 ? "minute" : "minutes"}` : ""}`
+        : "Client page";
+
+      // Things to mention, most serious first.
+      const flags = [];
+      for (const inv of invoices.filter((i) => i.clientId === c.id && i.status === "overdue")) {
+        flags.push({ rank: 0, kind: "danger", icon: "!", title: `${inv.id} is ${-daysUntil(inv.due)} days overdue`, text: `${fmtMoney(inv.amount)} is waiting on ${c.name}. Mention it on the call.` });
+      }
+      if (owe) flags.push({ rank: 1, kind: "warn", icon: "!", title: `${first} is waiting for a reply`, text: `${first}\u2019s message arrived ${fmtWhen(last.at).replace(/^(Today|Yesterday)/, (word) => word.toLowerCase())}.` });
+      for (const i of us.filter((x) => x.late && x.part !== "clients")) {
+        flags.push({ rank: 1, kind: "warn", icon: "!", title: `We are late: ${i.title}`, text: i.needs });
+      }
+      for (const i of them.filter((x) => x.part === "projects" && x.due <= nextWorkingDay())) {
+        flags.push({ rank: 2, kind: "", icon: "i", title: `Needed from ${c.name}: ${i.needs}`, text: `${i.title}, due ${fmtDate(i.due, { weekday: "short", day: "numeric", month: "short" })}.` });
+      }
+      for (const i of us.filter((x) => x.part === "hiring")) {
+        flags.push({ rank: 2, kind: "", icon: "i", title: `${i.title}: ${i.needs}`, text: i.sub });
+      }
+      flags.sort((a, b) => a.rank - b.rank);
+      const alerts = flags.length ? flags.slice(0, 4).map(alert).join("") : alert({ kind: "ok", icon: "\u2713", title: "Nothing urgent", text: `Nothing is late and nothing is overdue for ${c.name}.` });
+
+      // Tabs: every part, including closed items, so nothing is missing.
+      const tabs = [
+        { id: "projects", label: "Projects", list: sortItems(mine("projects", true)), none: `No jobs for ${c.name} yet.` },
+        { id: "finance", label: "Finance", list: sortItems(mine("finance", true)), none: `No invoices for ${c.name} yet.` },
+        { id: "sales", label: "Sales", list: sortItems(mine("sales", true)), none: `No deals with ${c.name} yet.` },
+        { id: "hiring", label: "Hiring", list: sortItems(mine("hiring", true)), none: `No open roles are tied to ${c.name}.` },
+        { id: "messages", label: "Messages", list: threadItems(c.id), none: "No messages yet." },
+      ];
+
+      const column = (title, kind, list, none) => `
+        <section aria-label="${esc(title)}">
+          <div class="section-head"><h2 class="t-heading">${title}</h2><span class="tag ${kind}">${list.length}</span></div>
+          ${list.length ? rows(list, { showPart: true }) : empty(none)}
+        </section>`;
+
+      main.innerHTML = `
+        <header class="page__head">
+          <div class="page__top">
+            <div>
+              <p class="t-label">${esc(callLine)}</p>
+              <h1 class="t-title">${esc(c.name)}</h1>
+              <p class="lead">${esc(c.contact.name)}, ${esc(c.contact.role)} \u00B7 Client since ${c.since} \u00B7 Account owner ${esc(person(c.owner).name)}</p>
+            </div>
+            <label class="field"><span class="field__label">Switch client</span>
+              <select class="input" id="switch">${clients.map((x) => `<option value="${x.id}" ${x.id === c.id ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select>
+            </label>
+          </div>
+        </header>
+
+        <div class="call-top">
+          <section class="card ${owe ? "card--us" : "card--client"}" aria-labelledby="last-h">
+            <div class="card__head">
+              <p class="t-label" id="last-h">Last thing ${esc(first)} said</p>
+              ${tag(owe ? "us" : "client")}
+            </div>
+            ${lastClient ? `
+              <blockquote class="quote"><span class="quote__mark" aria-hidden="true">\u201C</span>${esc(lastClient.text)}</blockquote>
+              <p class="t-small t-soft">${esc(lastClient.by)} \u00B7 ${esc(lastClient.channel)} \u00B7 ${esc(fmtWhen(lastClient.at))}</p>
+              <p class="t-small">${owe ? "We have not replied yet." : `We replied ${esc(fmtWhen(last.at))}: \u201C${esc(snippet(last.text))}\u201D`}</p>`
+              : empty({ title: "No messages yet", text: `${c.name} has not written to us yet.` })}
+          </section>
+          <section class="stack-s" aria-label="Before you dial">${alerts}</section>
+        </div>
+
+        <div class="cols block">
+          ${column("Waiting on us", "tag--us", us, { title: "All caught up", text: `We owe ${c.name} nothing right now.` })}
+          ${column("Waiting on client", "tag--client", them, { title: "Nothing to chase", text: `${c.name} is not holding anything up.` })}
+        </div>
+
+        <section class="block" aria-label="Everything from each app">
+          <h2 class="t-heading" style="margin-bottom: var(--space-3)">Everything from each app</h2>
+          <div id="tabs-root">
+            <div class="tabs" role="tablist" aria-label="Apps">
+              ${tabs.map((t, i) => `<button class="tab" role="tab" id="tab-${t.id}" aria-controls="panel-${t.id}" aria-selected="${i === 0}">${t.label} <span class="tab__count">${t.list.length}</span></button>`).join("")}
+            </div>
+            ${tabs.map((t, i) => `<div class="tabpanel" role="tabpanel" id="panel-${t.id}" aria-labelledby="tab-${t.id}" ${i ? "hidden" : ""}>
+              ${t.list.length ? rows(t.list) : empty({ title: "Nothing here", text: t.none })}
+            </div>`).join("")}
+          </div>
+        </section>`;
+
+      initTabs(document.getElementById("tabs-root"));
+      document.getElementById("switch").addEventListener("change", (event) => {
+        location.href = withAs(`client.html?c=${event.target.value}`);
+      });
+    }
+  </script>
+</body>
+</html>

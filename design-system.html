@@ -42,7 +42,7 @@
       <div class="doc-top">
         <div>
           <h1 class="t-title">Design system</h1>
-          <p class="t-soft">The colours, type, spacing and 8 components that every screen in Wyrd In is built from.</p>
+          <p class="t-soft">The colours, type, spacing and 8 components that every screen in Wyrd In is built from. The look follows Wyrd&rsquo;s own site: heavy type, gold italic accents, yellow pills.</p>
         </div>
         <div class="cluster">
           <a class="btn btn--line" href="index.html">Back to the app</a>
@@ -60,6 +60,7 @@
       <div class="rules">
         <div class="card"><h3 class="card__title">One colour, one meaning</h3><p class="t-small t-soft">Orange is waiting on us. Blue is waiting on the client. Red is late. Green is done. Yellow is the main action.</p></div>
         <div class="card"><h3 class="card__title">Never rely on colour alone</h3><p class="t-small t-soft">A filled dot means the ball is with us and a ring means it is with the client, so it reads in greyscale.</p></div>
+        <div class="card"><h3 class="card__title">One gold italic per screen</h3><p class="t-small t-soft">The italic serif is for the one phrase or number to notice, like Wyrd&rsquo;s own site. Use it once, then stop.</p></div>
         <div class="card"><h3 class="card__title">Build only from these parts</h3><p class="t-small t-soft">Screens use the tokens and components on this page. A new need becomes a new component here first.</p></div>
       </div>
     </section>
@@ -72,7 +73,7 @@
 
     <section id="type">
       <h2 class="t-heading">Type scale</h2>
-      <p class="t-soft">One family, Archivo. Headlines use its narrow width, so numbers stay tall and easy to scan.</p>
+      <p class="t-soft">Archivo at heavy weight with tight spacing for headlines, and Instrument Serif italic for the one accent.</p>
       <div id="type-scale"></div>
     </section>
 
@@ -196,7 +197,7 @@
     const COLOURS = [
       ["Surfaces", [["--bg", "Page background"], ["--surface", "Cards, rows, inputs"], ["--sunken", "Hover, tag background"], ["--line", "Dividers"], ["--line-strong", "Input borders"]]],
       ["Text", [["--ink", "Main text"], ["--ink-soft", "Secondary text"], ["--ink-faint", "Placeholders"]]],
-      ["Brand", [["--brand", "Main action"], ["--brand-hover", "Main action, hovered"], ["--on-brand", "Text on yellow"]]],
+      ["Brand", [["--brand", "Main action"], ["--brand-hover", "Main action, hovered"], ["--on-brand", "Text on yellow"], ["--accent-serif", "Gold italic accent"]]],
       ["Who has the ball", [["--us", "Waiting on us"], ["--us-tint", "Behind the us tag"], ["--client", "Waiting on client"], ["--client-tint", "Behind the client tag"]]],
       ["State", [["--danger", "Late, needs action"], ["--danger-tint", "Behind late items"], ["--ok", "Done, paid"], ["--ok-tint", "Behind done items"]]],
     ];
@@ -211,11 +212,19 @@
     document.addEventListener("themechange", drawColours);
 
     const TYPE = [
-      ["--text-3xl", "t-display", "Display, big numbers"], ["--text-2xl", "t-title", "Page title"], ["--text-xl", "t-heading", "Section heading"],
-      ["--text-lg", "t-subhead", "Card title"], ["--text-md", "t-body", "Body"], ["--text-sm", "t-small", "Rows, buttons, hints"], ["--text-xs", "t-caption", "Tags, captions"],
+      ["--text-3xl " + token("--text-3xl"), "t-display", "Display, big statements", "Late work, found in five seconds"],
+      ["--text-2xl " + token("--text-2xl"), "t-title", "Page title", "Before the client call"],
+      ["--text-xl " + token("--text-xl"), "t-heading", "Section heading", "Waiting on the client"],
+      ["--text-lg " + token("--text-lg"), "t-subhead", "Card title", "Legal flagged the range claim"],
+      ["--text-md " + token("--text-md"), "t-body", "Body", "Cut v2 looks good. Legal still has to look at the range claim."],
+      ["--text-sm " + token("--text-sm"), "t-small", "Rows, buttons, hints", "Apply voiceover pacing notes"],
+      ["--text-xs " + token("--text-xs"), "t-caption", "Tags, captions", "Her last message arrived yesterday at 6:42 pm"],
+      ["t-serif", "t-heading", "Accent phrase. One per screen", 'Three things are waiting on <span class="t-serif">us.</span>'],
+      ["t-num", "t-num", "Big numbers and dates", "03"],
+      ["t-label", "t-label", "Small labels, uppercase, used sparingly", "Waiting on client"],
     ];
-    document.getElementById("type-scale").innerHTML = TYPE.map(([name, cls, use]) => `
-      <div class="type-row"><code>${name}<br>${token(name)}</code><div><div class="${cls}">Legal flagged the range claim</div><div class="t-caption t-soft">${use}</div></div></div>`).join("");
+    document.getElementById("type-scale").innerHTML = TYPE.map(([code, cls, use, sample]) => `
+      <div class="type-row"><code>${code}</code><div><div class="${cls}">${sample}</div><div class="t-caption t-soft">${use}</div></div></div>`).join("");
 
     document.getElementById("spacing-scale").innerHTML = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `
       <div class="space-row"><code>--space-${n} &middot; ${token("--space-" + n)}</code><div class="space-bar" style="width: var(--space-${n})"></div></div>`).join("");

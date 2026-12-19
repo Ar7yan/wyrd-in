@@ -11,6 +11,7 @@ export function setUpTheme(button) {
   } catch {}
   const label = () => { button.textContent = isDark() ? "Light theme" : "Dark theme"; };
   label();
+  document.addEventListener("themechange", label);
   button.addEventListener("click", () => {
     root.dataset.theme = isDark() ? "light" : "dark";
     try { localStorage.setItem("theme", root.dataset.theme); } catch {}

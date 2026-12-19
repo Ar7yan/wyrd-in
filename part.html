@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wyrd In</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/shell.css">
+</head>
+<body>
+  <main></main>
+
+  <script type="module">
+    import { PARTS, openItems, sortItems } from "./js/model.js";
+    import { mountShell } from "./js/shell.js";
+    import { initTabs } from "./js/tabs.js";
+    import { rows, empty, esc, withAs } from "./js/ui.js";
+
+    const part = PARTS.find((p) => p.key === new URLSearchParams(location.search).get("p"));
+    mountShell({ active: part?.key ?? "" });
+    const main = document.getElementById("main");
+
+    if (!part) {
+      document.title = "Not found · Wyrd In";
+      main.innerHTML = empty({
+        title: "That page does not exist",
+        text: "Use the menu to pick one of the five apps, or go back to Home.",
+        action: `<a class="btn" href="${esc(withAs("index.html"))}">Go to Home</a>`,
+      });
+    } else {
+      document.title = `${part.label} · Wyrd In`;
+      const items = sortItems(openItems(part.key));
+      const us = items.filter((i) => i.waitingOn === "us");
+      const them = items.filter((i) => i.waitingOn !== "us");
+
+      const tabs = [
+        { id: "all", label: "All", list: items, none: "Nothing is open here yet." },
+        { id: "us", label: "Waiting on us", list: us, none: "Nothing is waiting on us. You are all caught up." },
+        { id: "them", label: `Waiting on ${part.other}`, list: them, none: `Nothing is waiting on the ${part.other} right now.` },
+      ];
+
+      main.innerHTML = `
+        <header class="page__head">
+          <h1 class="t-title">${esc(part.label)}</h1>
+          <p class="t-soft">${esc(part.blurb)}</p>
+        </header>
+        <div id="tabs-root">
+          <div class="tabs" role="tablist" aria-label="${esc(part.label)} filter">
+            ${tabs.map((t, i) => `<button class="tab" role="tab" id="tab-${t.id}" aria-controls="panel-${t.id}" aria-selected="${i === 0}">${esc(t.label)} <span class="tab__count">${t.list.length}</span></button>`).join("")}
+          </div>
+          ${tabs.map((t) => `<div class="tabpanel" role="tabpanel" id="panel-${t.id}" aria-labelledby="tab-${t.id}" ${t.id === "all" ? "" : "hidden"}>
+            ${t.list.length ? rows(t.list) : empty({ title: "Nothing here", text: t.none })}
+          </div>`).join("")}
+        </div>`;
+      initTabs(document.getElementById("tabs-root"));
+    }
+  </script>
+</body>
+</html>
