@@ -125,7 +125,7 @@
         </div>
 
         <section class="block" aria-label="Everything from each app">
-          <h2 class="t-heading" style="margin-bottom: var(--space-3)">Everything from each app</h2>
+          <h2 class="t-heading block__title">Everything from each app</h2>
           <div id="tabs-root">
             <div class="tabs" role="tablist" aria-label="Apps">
               ${tabs.map((t, i) => `<button class="tab" role="tab" id="tab-${t.id}" aria-controls="panel-${t.id}" aria-selected="${i === 0}">${t.label} <span class="tab__count">${t.list.length}</span></button>`).join("")}
