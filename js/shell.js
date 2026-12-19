@@ -55,6 +55,17 @@ export function mountShell({ active = "home" } = {}) {
   const bar = mine.slice(0, 3);
   const inSheet = PARTS.filter((p) => !bar.includes(p));
 
+  // "View as" shows the app for someone who uses fewer apps. It lives in the URL, so a link can be shared.
+  const current = preview ? new URLSearchParams(location.search).get("as") : Object.keys(PRESETS).find((k) => sameSet(PRESETS[k].apps, keys));
+  const viewAs = (id) => `
+    <div class="field nav__as">
+      <label class="field__label" for="${id}">View as</label>
+      <select class="input" id="${id}" data-view-as>
+        ${Object.entries(PRESETS).map(([k, p]) => `<option value="${k}" ${k === current ? "selected" : ""}>${esc(p.label)}</option>`).join("")}
+        ${current ? "" : `<option selected>Custom</option>`}
+      </select>
+    </div>`;
+
   const shell = document.createElement("div");
   shell.className = "shell";
   shell.innerHTML = `
@@ -62,7 +73,7 @@ export function mountShell({ active = "home" } = {}) {
 
     <aside class="nav">
       <a class="nav__brand" href="${esc(withAs("index.html"))}"><span class="nav__mark" aria-hidden="true">W</span>Wyrd In</a>
-      <p class="nav__as">Viewing as <b>${esc(name)}</b>${preview ? " (preview)" : ""}</p>
+      ${viewAs("view-as")}
       <nav class="nav__list" aria-label="Your apps">${home}${mine.map(link).join("")}</nav>
       ${others.length ? `
       <details class="nav__more" ${others.some((p) => p.key === active) ? "open" : ""}>
@@ -91,6 +102,7 @@ export function mountShell({ active = "home" } = {}) {
 
     <dialog id="more-sheet" class="sheet" aria-labelledby="more-title">
       <h2 class="card__title" id="more-title">More</h2>
+      ${viewAs("view-as-sheet")}
       <nav class="nav__list" aria-label="Other apps">${inSheet.map(link).join("")}</nav>
       <div class="sheet__actions">
         <button type="button" class="btn btn--line" data-open="apps-dialog">Choose your apps</button>
@@ -139,6 +151,15 @@ export function mountShell({ active = "home" } = {}) {
       shell.querySelectorAll('#apps-form input[name="app"]').forEach((box) => { box.checked = apps.includes(box.value); });
       shell.querySelector("#apps-error").hidden = true;
     }
+  });
+
+  // Switching "View as" reloads this page with ?as= in the address. It does not change the saved choice.
+  shell.addEventListener("change", (event) => {
+    const select = event.target.closest("[data-view-as]");
+    if (!select || !PRESETS[select.value]) return;
+    const url = new URL(location.href);
+    url.searchParams.set("as", select.value);
+    location.href = url.toString();
   });
 
   // Save the choice, then reload so the whole frame redraws.
